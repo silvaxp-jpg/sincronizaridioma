@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sincronizador - Edição Estável</title>
+    <style>
+        :root {
+            /* Tema Escuro Padrão */
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #9e9e9e;
+            --accent: #bb86fc;
+            --accent-hover: #9965f4;
+            --danger: #cf6679;
+            --input-bg: #2a2a2a;
+            --border-color: #444;
+            --card-done-bg: #142e1b;
+            --card-done-border: #00e676;
+            --btn-text: #000;
+        }
+
+        [data-theme="light"] {
+            /* Tema Claro */
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-main: #212121;
+            --text-muted: #666666;
+            --accent: #6200ee;
+            --accent-hover: #3700b3;
+            --danger: #d32f2f;
+            --input-bg: #ffffff;
+            --border-color: #cccccc;
+            --card-done-bg: #e8f5e9;
+            --card-done-border: #2e7d32;
+            --btn-text: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 15px;
+            max-width: 1000px;
+            margin: 0 auto;
+            transition: 0.3s;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        .theme-btn {
+            background: none;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .theme-btn:hover {
+            background-color: var(--accent);
+            color: var(--btn-text);
+        }
+
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .input-section {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .input-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            resize: vertical;
+            font-size: 14px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--btn-text);
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .output-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 5px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .card.done {
+            background-color: var(--card-done-bg);
+            border-left-color: var(--card-done-border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-time {
+            font-family: monospace;
+            color: var(--accent);
+            font-size: 12px;
+            background: var(--input-bg);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .btn-feito {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .card.done .btn-feito {
+            background-color: var(--card-done-border);
+            color: #fff;
+            border-color: var(--card-done-border);
+        }
+
+        .card-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .card-content {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+        }
+
+        .text-block {
+            background: var(--input-bg);
+            padding: 12px;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .text-block span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .text-block p {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 30px; /* Espaço para o botão de copiar não encostar no texto */
+        }
+
+        .btn-copiar {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: var(--border-color);
+            color: var(--text-main);
+            border: none;
+            padding: 5px 10px;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-copiar:hover {
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Sincronizador Estável</h1>
+        <button class="theme-btn" onclick="toggleTheme()">Mudar Visual</button>
+    </header>
+
+    <div class="input-section">
+        <div class="input-box">
+            <label>SRT - Português (BR)</label>
+            <textarea id="srt-pt" placeholder="Cole o texto SRT em português aqui..."></textarea>
+        </div>
+        <div class="input-box">
+            <label>SRT - Tradução (Estrangeiro)</label>
+            <textarea id="srt-en" placeholder="Cole o texto SRT traduzido aqui..."></textarea>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" onclick="sincronizar()">Gerar Fichas Visuais</button>
+        <button class="btn-danger" onclick="limparTudo()">Limpar Tudo</button>
+    </div>
+
+    <div class="output-section" id="output"></div>
+
+    <script>
+        // Funções seguras para LocalStorage (evitam erros em navegadores mobile)
+        function saveLocal(key, value) {
+            try { localStorage.setItem(key, value); } catch(e) {}
+        }
+        function getLocal(key) {
+            try { return localStorage.getItem(key); } catch(e) { return null; }
+        }
+
+        // Variáveis globais para salvar progresso e tema
+        let doneCards = JSON.parse(getLocal('done_cards')) || [];
+        const savedTheme = getLocal('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            saveLocal('theme', newTheme);
+        }
+
+        // Motor original e 100% funcional do V1
+        function parseSRT(data) {
+            if (!data.trim()) return [];
+            const blocos = data.trim().split(/\n\s*\n/);
+            return blocos.map(bloco => {
+                const linhas = bloco.split('\n');
+                const tempo = linhas[1] || '00:00:00,000 --> 00:00:00,000';
+                const texto = linhas.slice(2).join(' ').trim(); 
+                return { tempo, texto };
+            });
+        }
+
+        function sincronizar() {
+            const ptText = document.getElementById('srt-pt').value;
+            const enText = document.getElementById('srt-en').value;
+
+            saveLocal('srt-pt', ptText);
+            saveLocal('srt-en', enText);
+
+            const ptParsed = parseSRT(ptText);
+            const enParsed = parseSRT(enText);
+
+            const output = document.getElementById('output');
+            output.innerHTML = '';
+
+            const maxLength = Math.max(ptParsed.length, enParsed.length);
+
+            for (let i = 0; i < maxLength; i++) {
+                const ptBlock = ptParsed[i] || { tempo: 'N/A', texto: '---' };
+                const enBlock = enParsed[i] || { tempo: 'N/A', texto: '---' };
+                
+                const tempoDisplay = ptBlock.tempo !== 'N/A' ? ptBlock.tempo : enBlock.tempo;
+                const isDone = doneCards.includes(tempoDisplay);
+
+                const card = document.createElement('div');
+                card.className = `card ${isDone ? 'done' : ''}`;
+                card.id = `card-${i}`;
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-time">⏱️ ${tempoDisplay}</div>
+                        <button class="btn-feito" onclick="toggleDone('${tempoDisplay}', ${i})">✓ Feito</button>
+                    </div>
+                    <div class="card-content">
+                        <div class="text-block">
+                            <span>Português</span>
+                            <p>${ptBlock.texto}</p>
+                        </div>
+                        <div class="text-block">
+                            <span>Tradução</span>
+                            <p id="txt-en-${i}">${enBlock.texto}</p>
+                            <button class="btn-copiar" onclick="copiarTexto('txt-en-${i}', this)">Copiar</button>
+                        </div>
+                    </div>
+                `;
+                output.appendChild(card);
+            }
+        }
+
+        function toggleDone(tempoId, index) {
+            const card = document.getElementById(`card-${index}`);
+            if (doneCards.includes(tempoId)) {
+                doneCards = doneCards.filter(id => id !== tempoId);
+                card.classList.remove('done');
+            } else {
+                doneCards.push(tempoId);
+                card.classList.add('done');
+            }
+            saveLocal('done_cards', JSON.stringify(doneCards));
+        }
+
+        function copiarTexto(id, btnElement) {
+            const textToCopy = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const oldText = btnElement.innerText;
+                btnElement.innerText = 'Copiado!';
+                setTimeout(() => btnElement.innerText = oldText, 1500);
+            });
+        }
+
+        function limparTudo() {
+            if(confirm("Tem certeza que deseja limpar tudo? Isso apagará seu progresso.")) {
+                document.getElementById('srt-pt').value = '';
+                document.getElementById('srt-en').value = '';
+                document.getElementById('output').innerHTML = '';
+                doneCards = [];
+                try {
+                    localStorage.removeItem('srt-pt');
+                    localStorage.removeItem('srt-en');
+                    localStorage.removeItem('done_cards');
+                } catch(e) {}
+            }
+        }
+
+        // Carrega dados salvos ao abrir a página
+        window.onload = () => {
+            const savedPt = getLocal('srt-pt');
+            const savedEn = getLocal('srt-en');
+
+            if (savedPt || savedEn) {
+                document.getElementById('srt-pt').value = savedPt || '';
+                document.getElementById('srt-en').value = savedEn || '';
+                sincronizar();
+            }
+        };
+    </script>
+</body>
+</html>
